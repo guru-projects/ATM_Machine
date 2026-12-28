@@ -36,4 +36,16 @@ public class ATM {
 
         return total;
     }
+
+    public int getTwoThousandCount() {
+        return twoThousandCount;
+    }
+
+    public int getFiveHundredCount() {
+        return fiveHundredCount;
+    }
+
+    public int getHundredCount() {
+        return hundredCount;
+    }
 }
