@@ -26,7 +26,7 @@ public class AuthenticatedState extends BaseATMState {
     public void withdraw(BigDecimal amount){
         if (!atmMachine.isValidAmount(amount)) throw new IllegalStateException("Please Enter valid amount");
 
-        atmMachine.withdraw(amount);
+        if (!atmMachine.withdraw(amount)) throw new IllegalStateException("Insufficient Balance");
         atmMachine.setState(new DispenseCashState(atmMachine));
     }
 

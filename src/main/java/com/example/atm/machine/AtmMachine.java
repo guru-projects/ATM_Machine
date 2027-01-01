@@ -6,9 +6,10 @@ import com.example.atm.state.ATMState;
 import com.example.atm.state.IdleState;
 
 import java.math.BigDecimal;
+import java.time.YearMonth;
 
 public class AtmMachine {
-    private ATM atm;
+    private final ATM atm;
     private ATMState currentState;
     private Card currentCard;
 
@@ -18,7 +19,11 @@ public class AtmMachine {
     }
 
     public boolean isValid(Card card) {
-        return true;
+        if (card == null) {
+            return false;
+        }
+
+        return !card.getExpiryDate().isBefore(YearMonth.now());
     }
 
     public void setState(ATMState state) {
@@ -30,13 +35,29 @@ public class AtmMachine {
     }
 
     public boolean validatePin(String pin) {
-        return true;
+
+        return currentState != null
+                && pin != null
+                && pin.equals(currentCard.getPin());
     }
 
     public boolean isValidAmount(BigDecimal amount) {
-        return true;
+        if (currentCard == null || amount == null
+                || amount.compareTo(BigDecimal.ZERO) <= 0) {
+            return false;
+        }
+
+        if (amount.remainder(BigDecimal.valueOf(100))
+                .compareTo(BigDecimal.ZERO) != 0) {
+            return false;
+        }
+
+        BigDecimal availableAmount = currentCard.getAccount().getBalance();
+
+        return amount.compareTo(availableAmount) <= 0;
     }
 
-    public void withdraw(BigDecimal amount) {
+    public boolean withdraw(BigDecimal amount) {
+        return currentCard.getAccount().debit(amount);
     }
 }

@@ -7,8 +7,12 @@ public class Account {
     private BigDecimal balance;
 
     public Account(String accountNumber, BigDecimal balance) {
-        if (accountNumber == null || balance == null) {
-            throw new IllegalArgumentException("Account details cannot be null");
+        if (accountNumber == null || !accountNumber.matches("\\d{12}")) {
+            throw new IllegalArgumentException("Invalid card number");
+        }
+
+        if (balance == null || balance.compareTo(BigDecimal.ZERO) < 0) {
+            throw new IllegalArgumentException("Invalid Balance");
         }
 
         this.accountNumber = accountNumber;
@@ -23,18 +27,14 @@ public class Account {
         return accountNumber;
     }
 
-    public String debit(BigDecimal debitAmount) {
-        if (debitAmount == null)
-            return "Reject - Amount cannot be null";
-
-        if (debitAmount.compareTo(BigDecimal.ZERO) <= 0)
-            return "Reject - Invalid Amount";
-
-        if (debitAmount.compareTo(balance) > 0)
-            return "Reject - Insufficient Balance";
+    public boolean debit(BigDecimal debitAmount) {
+        if (debitAmount == null ||
+                debitAmount.compareTo(BigDecimal.ZERO) <= 0 ||
+                debitAmount.compareTo(balance) > 0)
+            return false;
 
         balance = balance.subtract(debitAmount);
 
-        return "Balance: " + balance;
+        return true;
     }
 }
