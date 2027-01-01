@@ -13,28 +13,7 @@ public class TwoThousandDispenser extends CashDispenser{
     }
 
     @Override
-    public BigDecimal calculate(BigDecimal requestedAmount) {
-
-        int availableNoteCount = getAvailableNoteCount(NOTE.intValue());
-
-        int requiredNoteCount = requestedAmount
-                .divideToIntegralValue(NOTE)
-                .intValue();
-
-        int notesToDispense = Math.min(requiredNoteCount, availableNoteCount);
-
-        BigDecimal dispenseAmount = NOTE.multiply(BigDecimal.valueOf(notesToDispense));
-        BigDecimal remainingAmount = requestedAmount.subtract(dispenseAmount);
-
-        addNotes(NOTE.intValue(), notesToDispense);
-        // move to next dispenser
-
-        CashDispenser next = getNextDispenser();
-
-        if (next != null) {
-            return next.calculate(remainingAmount);
-        }
-
-        return remainingAmount;
+    public BigDecimal getNote() {
+        return NOTE;
     }
 }

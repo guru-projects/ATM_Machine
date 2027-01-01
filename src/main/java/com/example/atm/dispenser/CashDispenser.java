@@ -20,7 +20,33 @@ public abstract class CashDispenser {
         this.nextDispenser = next;
     }
 
-    public abstract BigDecimal calculate(BigDecimal amount);
+    protected abstract BigDecimal getNote();
+
+    public BigDecimal calculate(BigDecimal requestedAmount) {
+        BigDecimal note = getNote();
+
+        int availableNoteCount = getAvailableNoteCount(note.intValue());
+
+        int requiredNoteCount = requestedAmount
+                .divideToIntegralValue(note)
+                .intValue();
+
+        int notesToDispense = Math.min(requiredNoteCount, availableNoteCount);
+
+        BigDecimal dispenseAmount = note.multiply(BigDecimal.valueOf(notesToDispense));
+        BigDecimal remainingAmount = requestedAmount.subtract(dispenseAmount);
+
+        addNotes(note.intValue(), notesToDispense);
+        // move to next dispenser
+
+        CashDispenser next = getNextDispenser();
+
+        if (next != null) {
+            return next.calculate(remainingAmount);
+        }
+
+        return remainingAmount;
+    }
 
     protected void addNotes(int denomination, int count) {
         notes.put(denomination, count);
